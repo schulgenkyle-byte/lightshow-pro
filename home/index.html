@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Home Light Show Simulator &amp; Photo Preview | LightShow Pro</title>
-<meta name="description" content="Preview permanent outdoor lights and Christmas light shows on a house photo. Trace rooflines, explore colors and learn to map RGB pixels for Falcon Player.">
+<title>Home Light Show Simulator &amp; 3D House Preview | LightShow Pro</title>
+<meta name="description" content="Turn a house photo into a 3D light show preview. Try Christmas lights, permanent roofline lighting and animated yard colors in your browser.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
 <link rel="canonical" href="https://lightshow.brimmapp.com/home/">
 <meta name="theme-color" content="#060608"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website"><meta property="og:site_name" content="LightShow Pro">
-<meta property="og:url" content="https://lightshow.brimmapp.com/home/"><meta property="og:title" content="Home Light Show Simulator &amp; Photo Preview | LightShow Pro"><meta property="og:description" content="Preview permanent outdoor lights and Christmas light shows on a house photo. Trace rooflines, explore colors and learn to map RGB pixels for Falcon Player.">
+<meta property="og:url" content="https://lightshow.brimmapp.com/home/"><meta property="og:title" content="Home Light Show Simulator &amp; 3D House Preview | LightShow Pro"><meta property="og:description" content="Turn a house photo into a 3D light show preview. Try Christmas lights, permanent roofline lighting and animated yard colors in your browser.">
 <meta property="og:image" content="https://lightshow.brimmapp.com/media/house-share.jpg"><meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Home Light Show Simulator & Photo Preview | LightShow Pro", "description": "Preview permanent outdoor lights and Christmas light shows on a house photo. Trace rooflines, explore colors and learn to map RGB pixels for Falcon Player.", "url": "https://lightshow.brimmapp.com/home/", "image": "https://lightshow.brimmapp.com/media/house-share.jpg", "isPartOf": {"@type": "WebSite", "name": "LightShow Pro", "url": "https://lightshow.brimmapp.com/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Home Light Show Simulator & 3D House Preview | LightShow Pro", "description": "Turn a house photo into a 3D light show preview. Try Christmas lights, permanent roofline lighting and animated yard colors in your browser.", "url": "https://lightshow.brimmapp.com/home/", "image": "https://lightshow.brimmapp.com/media/house-share.jpg", "isPartOf": {"@type": "WebSite", "name": "LightShow Pro", "url": "https://lightshow.brimmapp.com/"}}</script>
 <link rel="preload" as="image" href="/media/house.webp" imagesrcset="/media/house-small.webp 900w, /media/house.webp 1672w" imagesizes="(max-width:680px) 135vw, 100vw" fetchpriority="high">
 <link rel="preload" href="/_astro/dm-sans-latin-700-normal.DvUfVpUG.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/_astro/custom-song-tesla-light-show.BxyWit2_.css">
 
-<link rel="stylesheet" href="/assets/lightshow.css"><link rel="stylesheet" href="/assets/trace.css"><script type="module" src="/assets/trace.js"></script>
+<link rel="stylesheet" href="/assets/lightshow.css"><link rel="stylesheet" href="/assets/trace.css?v=3d1"><script type="module" src="/assets/trace.js?v=3d1"></script>
 <script type="module" src="/assets/lightshow.js"></script></head>
 <body><a href="#main" class="jump">Skip the show</a>
 <header><a class="brand" href="/" aria-label="LightShow Pro overview">LIGHTSHOW <b>PRO</b></a><nav id="links" aria-label="Main navigation"><a href="/">Overview</a><a href="/tesla/">Tesla</a><a href="/home/" aria-current="page" class="on">Home lights</a><a href="/guides/">Guides</a></nav>
@@ -38,7 +38,7 @@
 </div>
 <div class="copy"><div class="label" id="kicker">LightShow Pro &nbsp; / &nbsp; The lantern</div><h1 id="headline">Your house. Every beat.</h1><p id="caption">Preview outdoor lights set to music, from the first window to the last arch.</p></div>
 <div class="controls">
-<div class="hero-links"><a class="button primary" href="#home-sandbox">Light the house</a><a class="subtle" href="#your-photo">Try my photo →</a></div>
+<div class="hero-links"><a class="button primary" href="#home-sandbox">Light the house</a><a class="subtle" href="#your-photo">Light my home →</a></div>
 <div class="transport">
 <button id="toggle" aria-label="Play the 16-second light show"><span class="triangle"></span></button>
 <div class="bar"><input type="range" min="0" max="16" step=".05" value="0" aria-label="Show time in seconds" id="time"></div>
@@ -48,38 +48,80 @@
 </div>
 <div class="hint"><span class="scrollLabel">Scroll to direct ↓</span><span>16 s visual demo</span><a href="#home-sandbox">Open studio ↓</a></div>
 </div></div>
-</section><div class="wrap" id="main"><section class="chapter" id="live-demo"><div class="label">Home studio</div><h2>Light one zone at a time.</h2><p class="lead">Try a scene, choose a palette and switch zones on or off. The animated house is a simulation. You can try it without a car or a controller.</p><div class="sandbox-shell" id="home-sandbox" data-home-sandbox> <div class="sandbox-stage-wrap"> <canvas class="sandbox-canvas" data-canvas aria-label="Interactive Home Light Show simulator"></canvas> <div class="sandbox-hud-top"> <span class="hud-pill"> <span class="hud-pulse" style="background: var(--blue); box-shadow: 0 0 10px var(--blue);" data-pulse-dot></span> <span data-hud-status>Holiday Cascade · Red &amp; Ice · 124 BPM</span> </span> <span class="hud-pill" data-beat-readout>BEAT 1 / 4</span> </div> </div> <div class="sandbox-controls"> <div class="control-row"> <div class="control-group" role="group" aria-label="Home Scene Preset"> <span class="control-label">Scene</span> <button type="button" class="chip is-active-blue" data-preset="holiday">Holiday Cascade</button> <button type="button" class="chip" data-preset="gameday">Game Day Pulse</button> <button type="button" class="chip" data-preset="neon">Neon Red &amp; Ice</button> <button type="button" class="chip" data-preset="cyber">Cyberpunk Sweep</button> </div> <div class="control-group"> <button type="button" class="btn btn-blue btn-sm" data-play-toggle>Pause</button> <button type="button" class="btn btn-ghost btn-sm" data-sound-toggle aria-pressed="false">Sound: Off</button> </div> </div> <div class="control-row"> <div class="control-group" role="group" aria-label="Color Palette"> <span class="control-label">Palette</span> <button type="button" class="chip is-active-blue" data-palette="redice">Red &amp; Ice</button> <button type="button" class="chip" data-palette="holiday">Holiday RGB</button> <button type="button" class="chip" data-palette="gameday">Game Day</button> <button type="button" class="chip" data-palette="cyber">Cyberpunk</button> </div> <div class="bpm-wrap"> <span class="control-label" style="margin:0;">BPM</span> <input type="range" min="80" max="160" value="124" class="bpm-slider bpm-slider--blue" data-bpm-slider aria-label="Beats per minute"> <span class="bpm-val" data-bpm-val>124 BPM</span> </div> </div> <div class="control-row"> <div class="control-group" role="group" aria-label="Home Zones"> <span class="control-label">Zones</span> <button type="button" class="chip is-active-blue" data-zone="roofline" aria-pressed="true">Roofline</button> <button type="button" class="chip is-active-blue" data-zone="windows" aria-pressed="true">Windows</button> <button type="button" class="chip is-active-blue" data-zone="garage" aria-pressed="true">Garage &amp; Columns</button> <button type="button" class="chip is-active-blue" data-zone="arches" aria-pressed="true">Arches</button><button type="button" class="chip is-active-blue" data-zone="trees" aria-pressed="true">Yard Trees</button> </div> </div> </div> </div></section><section class="chapter" id="your-photo"><div class="label">Photo preview</div><h2>Try it on your own house.</h2><p class="lead">Choose a straight-on photo. Tap along a roofline or window to mark a run of lights. The image stays in this browser tab.</p><div id="photo-trace" class="pt" role="group" aria-label="Photo light preview">
-  <div class="pt-intake">
-    <div class="pt-message">
-      <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 17 4-4 3 3 5-6 5 6"/></svg>
-      <div><strong>Your photo stays on this device.</strong><span>JPG, PNG or WebP · Up to 20 MB</span></div>
+</section><div class="wrap" id="main"><section class="chapter" id="live-demo"><div class="label">Home studio</div><h2>Light one zone at a time.</h2><p class="lead">Try a scene, choose a palette and switch zones on or off. The animated house is a simulation. You can try it without a car or a controller.</p><div class="sandbox-shell" id="home-sandbox" data-home-sandbox> <div class="sandbox-stage-wrap"> <canvas class="sandbox-canvas" data-canvas aria-label="Interactive Home Light Show simulator"></canvas> <div class="sandbox-hud-top"> <span class="hud-pill"> <span class="hud-pulse" style="background: var(--blue); box-shadow: 0 0 10px var(--blue);" data-pulse-dot></span> <span data-hud-status>Holiday Cascade · Red &amp; Ice · 124 BPM</span> </span> <span class="hud-pill" data-beat-readout>BEAT 1 / 4</span> </div> </div> <div class="sandbox-controls"> <div class="control-row"> <div class="control-group" role="group" aria-label="Home Scene Preset"> <span class="control-label">Scene</span> <button type="button" class="chip is-active-blue" data-preset="holiday">Holiday Cascade</button> <button type="button" class="chip" data-preset="gameday">Game Day Pulse</button> <button type="button" class="chip" data-preset="neon">Neon Red &amp; Ice</button> <button type="button" class="chip" data-preset="cyber">Cyberpunk Sweep</button> </div> <div class="control-group"> <button type="button" class="btn btn-blue btn-sm" data-play-toggle>Pause</button> <button type="button" class="btn btn-ghost btn-sm" data-sound-toggle aria-pressed="false">Sound: Off</button> </div> </div> <div class="control-row"> <div class="control-group" role="group" aria-label="Color Palette"> <span class="control-label">Palette</span> <button type="button" class="chip is-active-blue" data-palette="redice">Red &amp; Ice</button> <button type="button" class="chip" data-palette="holiday">Holiday RGB</button> <button type="button" class="chip" data-palette="gameday">Game Day</button> <button type="button" class="chip" data-palette="cyber">Cyberpunk</button> </div> <div class="bpm-wrap"> <span class="control-label" style="margin:0;">BPM</span> <input type="range" min="80" max="160" value="124" class="bpm-slider bpm-slider--blue" data-bpm-slider aria-label="Beats per minute"> <span class="bpm-val" data-bpm-val>124 BPM</span> </div> </div> <div class="control-row"> <div class="control-group" role="group" aria-label="Home Zones"> <span class="control-label">Zones</span> <button type="button" class="chip is-active-blue" data-zone="roofline" aria-pressed="true">Roofline</button> <button type="button" class="chip is-active-blue" data-zone="windows" aria-pressed="true">Windows</button> <button type="button" class="chip is-active-blue" data-zone="garage" aria-pressed="true">Garage &amp; Columns</button> <button type="button" class="chip is-active-blue" data-zone="arches" aria-pressed="true">Arches</button><button type="button" class="chip is-active-blue" data-zone="trees" aria-pressed="true">Yard Trees</button> </div> </div> </div> </div></section><section class="chapter" id="your-photo">
+  <div class="label">3D house preview</div>
+  <h2>Light up your home.</h2>
+  <p class="lead">Choose a daylight photo of the front of your house. We’ll build a 3D preview and fit the lights for you.</p>
+  <div class="hp" id="house-photo" role="group" aria-label="3D house light studio">
+    <div class="hp-pick">
+      <input hidden type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a house photo">
+      <button type="button" data-do="choose" class="hp-upload">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 3v13M6 9l6-6 6 6"/></svg>
+        <span>Use my photo</span>
+      </button>
+      <div><strong>Keep the roof and front yard in frame.</strong><span>JPG, PNG or WebP up to 20 MB. Your photo stays on this device.</span></div>
+      <button type="button" data-do="remove" hidden>Remove photo</button>
     </div>
-    <input hidden type="file" accept="image/jpeg,image/png,image/webp" aria-label="Select a photo of your house">
-    <button type="button" class="pt-primary" data-pt="pick">Choose a photo</button>
-  </div>
-  <div class="pt-tools" hidden>
-    <div class="pt-head">
-      <strong>Tap each corner to connect lights.</strong>
-      <button type="button" data-pt="remove">Remove photo</button>
-    </div>
-    <div class="pt-view">
-      <canvas tabindex="0" role="application" aria-label="Place lights on your photo" aria-describedby="pt-keyboard" width="600" height="400"></canvas>
-    </div>
-    <div class="pt-key" id="pt-keyboard">Use the arrow keys to aim, Shift for fine adjustments and Enter to place a point.</div>
-    <div class="pt-toolbar">
-      <div class="pt-edit">
-        <button type="button" data-pt="undo" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3 9l5 5M4 9h10a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
-        <button type="button" data-pt="new" disabled>New run</button>
-        <button type="button" data-pt="clear" disabled>Clear lights</button>
+    <div class="hp-msg" role="status" aria-live="polite"></div>
+    <div class="hp-room">
+      <div class="hp-scene">
+        <div class="hp-rail">
+          <strong data-house>Sample house</strong>
+          <div role="group" aria-label="Preview mode" class="hp-view">
+            <button type="button" data-do="original" aria-pressed="false">Photo</button>
+            <button type="button" data-do="model" aria-pressed="true">3D</button>
+          </div>
+        </div>
+        <div class="hp-stage">
+          <canvas width="960" height="600" role="img" aria-label="Interactive 3D model of a sample house with lights"></canvas>
+          <div class="hp-busy" hidden><i></i><span>Finding the house…</span><button type="button" data-do="cancel">Cancel</button></div>
+        </div>
+        <div class="hp-rail hp-camera">
+          <button type="button" data-do="play" aria-label="Pause lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg></button>
+          <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7C4 8 2 9.5 2 12c0 3 4 5 10 5s10-2 10-5c0-2-2-4-6-5M7 4l3 3-3 3"/></svg>
+            <input data-turn type="range" min="-38" max="38" value="18" aria-label="Rotate house">
+          </label>
+          <button type="button" data-do="center">Front</button>
+          <button type="button" data-do="save" aria-label="Save 3D preview as PNG" title="Save 3D preview as PNG">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M12 3v13M6 10l6 6 6-6"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="pt-playback">
-        <label class="pt-color">Light color <input type="color" aria-label="Light color for all runs" value="#ffd595"></label>
-        <button type="button" data-pt="play" class="pt-primary" disabled>Play chase</button>
+      <div class="hp-desk">
+        <div role="group" aria-label="Light colors">
+          <div class="hp-line"><h3>Color</h3><span data-name>Glacier</span></div>
+          <div class="hp-tones">
+            <button type="button" aria-label="Glacier" title="Glacier" aria-pressed="true" style="--tone:linear-gradient(140deg,#97edff,#416dff 53%,#be69ff)"></button>
+            <button type="button" aria-label="Candlelight" title="Candlelight" aria-pressed="false" style="--tone:linear-gradient(140deg,#fff4cc,#ffc880 50%,#ff812b)"></button>
+            <button type="button" aria-label="Christmas" title="Christmas" aria-pressed="false" style="--tone:linear-gradient(140deg,#f2344b 41%,#fff3cc 45% 56%,#0bce81 59%)"></button>
+            <button type="button" aria-label="Aurora" title="Aurora" aria-pressed="false" style="--tone:linear-gradient(140deg,#4bffa5,#12bdff 50%,#9f54fe)"></button>
+            <button type="button" aria-label="Redline" title="Redline" aria-pressed="false" style="--tone:linear-gradient(140deg,#ff5364,#e5052b 80%,#ffd0d6)"></button>
+          </div>
+        </div>
+        <div role="group" aria-label="Light animation">
+          <h3>Motion</h3>
+          <div class="hp-motion">
+            <button type="button" aria-pressed="true" data-fx="wave">Wave</button>
+            <button type="button" aria-pressed="false" data-fx="twinkle">Twinkle</button>
+            <button type="button" aria-pressed="false" data-fx="still">Steady</button>
+          </div>
+        </div>
+        <div>
+          <label class="hp-line" for="hp-bright">Brightness<output for="hp-bright">82%</output></label>
+          <input id="hp-bright" type="range" min="0" max="100" value="82">
+        </div>
+        <div class="hp-zones" role="group" aria-label="Light zones">
+          <h3>Light zones</h3>
+          <button type="button" aria-pressed="true">Roofline</button>
+          <button type="button" aria-pressed="true">Windows &amp; doors</button>
+          <button type="button" aria-pressed="true">Yard</button>
+          <p hidden>We couldn’t identify windows or doors in this photo.</p>
+        </div>
       </div>
     </div>
+    <noscript>Enable JavaScript to create a 3D preview.</noscript>
   </div>
-  <div role="status" class="pt-status" aria-live="polite" aria-atomic="true"></div>
-  <noscript>Enable JavaScript to try lights on your photo.</noscript>
-</div>
-</section><section class="chapter" id="home-zones"><div class="label">Android preview</div><h2>From photo to pixels.</h2><p class="lead">A photo shows how the lights will look. A channel map tells the controller where they are connected.</p><div class="grid"><article><span class="index">01</span><h3>Trace the house</h3><p>Use My house photo to mark rooflines, windows, arches and the yard. Check the direction of each run.</p></article><article><span class="index">02</span><h3>Map the pixels</h3><p>In House lights, enter each track’s first channel, pixel count and direction. The web demo also lets you isolate the garage and columns.</p></article><article><span class="index">03</span><h3>Export the ZIP</h3><p>Load house.fseq into Falcon Player and compare the controller outputs with channels.csv. Test a short passage before the full show.</p></article></div><a class="subtle" href="/guides/synced-home-light-show/">See the house setup guide →</a></section><section class="chapter" id="faq"><div class="label">Support</div><h2>Show essentials.</h2><div class="list"><details><summary>Will it work with my lights?</summary><p>The Android preview produces an FSEQ sequence and an RGB channel map for a compatible player and pixel controller. Check the specific hardware, firmware and wiring before relying on playback. The browser does not connect to smart lights.</p></details><details><summary>Does the web studio require a Tesla?</summary><p>No. The house demo and photo tracer work independently. In Android 7.1, house tracks are added to an open vehicle show.</p></details><details><summary>Can the car and the house play together?</summary><p>Design both against the same song, export a car show and a house ZIP separately, then schedule each player. Check the start, middle and end in a rehearsal. <a class="textlink" href="/guides/sync-tesla-and-house-lights/">Read the timing guide.</a></p></details><details><summary>Can I export a show in the browser?</summary><p>The web studios let you try short patterns and preview edits. Use the Android preview for full songs, video, Tesla USB files and house sequences. Web edits stay in this tab and reset when you reload.</p></details><details><summary>Where can I get the Android app?</summary><p>The Android build is in private testing. You can use the interactive web studios now without an account. Public release details and pricing have yet to be announced.</p></details></div></section><section class="chapter" id="guides"><div class="label">Field guides</div><h2>Get ready to run it.</h2><div class="reading"><a href="/guides/synced-home-light-show/"><span>House lights</span><strong>How to sync outdoor house lights to music</strong><i aria-hidden="true">→</i></a><a href="/guides/sync-tesla-and-house-lights/"><span>Combined show</span><strong>How to sync a Tesla light show with house lights</strong><i aria-hidden="true">→</i></a></div><a class="subtle" href="/guides/">Browse all guides →</a></section></div></main><footer><div class="wrap"><div class="end"><a class="brand" href="/" aria-label="LightShow Pro overview">LIGHTSHOW <b>PRO</b></a><div><a href="/guides/">Guides</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></div></div>
+  <p class="hp-note">Drag to turn the house. The model uses your photo for the front and estimates the depth, sides and landscaping. Check actual dimensions before installing lights.</p>
+</section>
+<section class="chapter" id="home-zones"><div class="label">Android preview</div><h2>From photo to pixels.</h2><p class="lead">A photo shows how the lights will look. A channel map tells the controller where they are connected.</p><div class="grid"><article><span class="index">01</span><h3>Plan your light runs</h3><p>In the Android app, use My house photo to mark rooflines, windows, arches and the yard. Check the direction of each run.</p></article><article><span class="index">02</span><h3>Map the pixels</h3><p>In House lights, enter each track’s first channel, pixel count and direction. The web demo also lets you isolate the garage and columns.</p></article><article><span class="index">03</span><h3>Export the ZIP</h3><p>Load house.fseq into Falcon Player and compare the controller outputs with channels.csv. Test a short passage before the full show.</p></article></div><a class="subtle" href="/guides/synced-home-light-show/">See the house setup guide →</a></section><section class="chapter" id="faq"><div class="label">Support</div><h2>Show essentials.</h2><div class="list"><details><summary>Will it work with my lights?</summary><p>The Android preview produces an FSEQ sequence and an RGB channel map for a compatible player and pixel controller. Check the specific hardware, firmware and wiring before relying on playback. The browser does not connect to smart lights.</p></details><details><summary>Does the web studio require a Tesla?</summary><p>No. The house demo and 3D photo preview work independently. In Android 7.1, house tracks are added to an open vehicle show.</p></details><details><summary>Can the car and the house play together?</summary><p>Design both against the same song, export a car show and a house ZIP separately, then schedule each player. Check the start, middle and end in a rehearsal. <a class="textlink" href="/guides/sync-tesla-and-house-lights/">Read the timing guide.</a></p></details><details><summary>Can I export a show in the browser?</summary><p>The web studios let you try short patterns and preview edits. Use the Android preview for full songs, video, Tesla USB files and house sequences. Web edits stay in this tab and reset when you reload.</p></details><details><summary>Where can I get the Android app?</summary><p>The Android build is in private testing. You can use the interactive web studios now without an account. Public release details and pricing have yet to be announced.</p></details></div></section><section class="chapter" id="guides"><div class="label">Field guides</div><h2>Get ready to run it.</h2><div class="reading"><a href="/guides/synced-home-light-show/"><span>House lights</span><strong>How to sync outdoor house lights to music</strong><i aria-hidden="true">→</i></a><a href="/guides/sync-tesla-and-house-lights/"><span>Combined show</span><strong>How to sync a Tesla light show with house lights</strong><i aria-hidden="true">→</i></a></div><a class="subtle" href="/guides/">Browse all guides →</a></section></div></main><footer><div class="wrap"><div class="end"><a class="brand" href="/" aria-label="LightShow Pro overview">LIGHTSHOW <b>PRO</b></a><div><a href="/guides/">Guides</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></div></div>
     <p class="fine">LightShow Pro is independent and is not affiliated with, endorsed by, or sponsored by Tesla, Inc.</p></div></footer></body></html>

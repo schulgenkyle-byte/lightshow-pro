@@ -1,199 +1,193 @@
-// The only data source is the local file picker. Nothing is serialized or sent.
-const panel = document.querySelector('#photo-trace');
-if (panel) mountTrace(panel);
+// Local photo studio. Only fixed, same-origin application assets are requested.
+import {miniature} from './miniature.mjs';
+const root=document.querySelector('#house-photo');
+const $=selector=>root.querySelector(selector);
+const buttons=selector=>Array.from(root.querySelectorAll(selector));
+const action=name=>$('[data-do="'+name+'"]');
+const canvas=$('canvas'),file=$('[type=file]'),turn=$('[data-turn]'),light=$('#hp-bright');
+const palettes=buttons('.hp-tones button'),zones=buttons('.hp-zones button'),motions=buttons('[data-fx]');
+const msg=$('.hp-msg'),pending=$('.hp-busy'),reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const state={time:0,strength:.82,motion:reduce.matches?'still':'wave',zones:[true,true,true],yaw:18,palette:0,original:false};
+const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let visible=false,render,frame=0,previous=0,paused=false,busy=false,task=0,worker,timeout;
+let example,user=false,seen=false,hasOpenings=false;
 
-function mountTrace(root) {
-  const find = selector => root.querySelector(selector);
-  const button = name => find('[data-pt="'+name+'"]');
-  const intake = find('.pt-intake'), tools = find('.pt-tools'), status = find('.pt-status');
-  const file = find('[type=file]'), color = find('[type=color]');
-  const surface = find('canvas'), ctx = surface.getContext('2d');
-  const photo = document.createElement('canvas'), background = photo.getContext('2d');
-  let runs = [[]], lights = [], pointCount = 0, cursor = null, spacing = 12;
-  let playing = false, frame = 0, elapsed = 0, last = 0, visible = true;
-  const tip = () => runs[runs.length-1];
-  const say = (message,error=false) => {
-    status.toggleAttribute('data-error',error);
-    status.textContent = message;
-  };
-  button('pick').onclick = () => file.click();
-  async function decode(image) {
-    if ('createImageBitmap' in window) return createImageBitmap(image);
-    const local = new Image();
-    local.src = await new Promise((resolve,reject)=>{
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(image);
-    });
-    await local.decode();
-    return local;
-  }
-  file.onchange = async () => {
-    const image = file.files[0];
-    file.value = '';
-    if (!image) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(image.type) || image.size > 20_000_000)
-      return say('Choose a JPG, PNG or WebP photo up to 20 MB.',true);
-    button('pick').disabled = true;
-    say('Opening photo…');
-    let bitmap;
-    try {
-      // Check the actual raster format before handing data to an image decoder.
-      const bytes = new Uint8Array(await image.slice(0,12).arrayBuffer());
-      const signature = String.fromCharCode(...bytes);
-      if (!signature.startsWith('\xff\xd8\xff') && !signature.startsWith('\x89PNG\r\n\x1a\n') &&
-          !(signature.startsWith('RIFF') && signature.slice(8)==='WEBP')) throw Error();
-      bitmap = await decode(image);
-      const w = bitmap.naturalWidth || bitmap.width, h = bitmap.naturalHeight || bitmap.height;
-      if (!w || !h || !ctx || !background) throw Error();
-      const scale = Math.min(1720/w,1360/h);
-      photo.width = surface.width = Math.max(1,Math.round(w*scale));
-      photo.height = surface.height = Math.max(1,Math.round(h*scale));
-      background.drawImage(bitmap,0,0,photo.width,photo.height);
-      background.fillStyle='rgba(3,5,13,.38)';
-      background.fillRect(0,0,photo.width,photo.height);
-      spacing = Math.max(photo.width,photo.height)/78;
-      intake.hidden = true;
-      tools.hidden = false;
-      reset();
-      surface.focus({preventScroll:true});
-    } catch {
-      say('This photo could not be opened. Try a different JPG, PNG or WebP image.',true);
-    } finally {
-      bitmap?.close?.();
-      button('pick').disabled = false;
-    }
-  };
-  function rebuild(){
-    pointCount = 0;
-    lights = [];
-    for (const run of runs) {
-      if (!run.length) continue;
-      pointCount += run.length;
-      lights.push(run[0]);
-      for(let j=1;j<run.length;j++) {
-        const a=run[j-1], b=run[j], dx=b.x-a.x, dy=b.y-a.y;
-        const count=Math.max(1,Math.round(Math.hypot(dx,dy)/spacing));
-        for(let k=1;k<=count;k++) lights.push({x:a.x+dx*k/count, y:a.y+dy*k/count});
-      }
-    }
-    const runnable = lights.length > 1;
-    if (!runnable && playing) playback(false);
-    button('new').disabled=!tip().length;
-    button('undo').disabled=button('clear').disabled=!pointCount;
-    button('play').disabled=!runnable;
-    const info=pointCount+' point'+(pointCount===1?'':'s')+' · '+lights.length+' light'+(lights.length===1?'':'s');
-    say(!pointCount?'Place your first point on a roof edge or window.':
-      !tip().length?info+' · Tap to start a separate run.':
-      pointCount===1?info+' · Tap another point to fill the line.':
-      info+' · Choose New run to leave a gap between sections.');
-    draw();
-  }
-  function reset(){
-    playback(false);
-    elapsed=0;cursor=null;runs=[[]];
-    rebuild();
-  }
-  function place(x,y){
-    if(pointCount>=240) return say('You’ve reached 240 points. Undo a point or clear the lights to start again.');
-    const prev=tip().at(-1);
-    if(prev && Math.hypot(prev.x-x,prev.y-y)<spacing*.25) return;
-    tip().push({x,y});
-    rebuild();
-  }
-  const clamp=(v,max)=>Math.max(0,Math.min(max,v));
-  surface.addEventListener('click',e=>{
-    cursor=null;
-    const r=surface.getBoundingClientRect();
-    if(r.width && r.height)place(clamp((e.clientX-r.left)*surface.width/r.width,surface.width),
-      clamp((e.clientY-r.top)*surface.height/r.height,surface.height));
-  });
-  surface.addEventListener('keydown',e=>{
-    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter',' '].includes(e.key))return;
-    e.preventDefault();
-    cursor ??= {x:surface.width/2,y:surface.height/2};
-    const step=e.shiftKey?2:spacing;
-    cursor.x=clamp(cursor.x+step*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),surface.width);
-    cursor.y=clamp(cursor.y+step*((e.key==='ArrowDown')-(e.key==='ArrowUp')),surface.height);
-    if(e.key==='Enter'||e.key===' ')place(cursor.x,cursor.y);
-    else draw();
-  });
-  surface.onblur=()=>{cursor=null;draw()};
-  button('new').onclick=()=>{if(tip().length)runs.push([]);rebuild()};
-  button('undo').onclick=()=>{
-    if(!tip().length && runs.length>1) runs.pop();
-    else {
-      tip().pop();
-    }
-    rebuild();
-  };
-  button('clear').onclick=reset;
-  button('remove').onclick=()=>{
-    playback(false);
-    tools.hidden=true;intake.hidden=false;
-    photo.width=surface.width=1;photo.height=surface.height=1;
-    runs=[[]];lights=[];cursor=null;pointCount=0;
-    say('Photo and lights removed.');
-    button('pick').focus({preventScroll:true});
-  };
-  // Soft circular falloff, without a strobe or hard on/off transitions.
-  const glow=document.createElement('canvas');
-  glow.width=glow.height=64;
-  function changeColor(){
-    const g=glow.getContext('2d'),c=color.value;
-    const gradient=g.createRadialGradient(32,32,0,32,32,32);
-    for(const [stop,tint] of [[0,'#ffffff'],[.13,c],[.18,c],[.22,c+'a0'],[.52,c+'45'],[1,c+'00']])
-      gradient.addColorStop(stop,tint);
-    g.clearRect(0,0,64,64);g.fillStyle=gradient;g.fillRect(0,0,64,64);
-    if(!tools.hidden)draw();
-  }
-  color.oninput=changeColor;
-  changeColor();
-  function draw(){
-    if(tools.hidden)return;
-    ctx.drawImage(photo,0,0);
-    const radius=spacing*1.25, phase=(elapsed/5200)%1;
-    ctx.globalCompositeOperation='lighter';
-    lights.forEach(({x,y},i)=>{
-      const distance=Math.abs(i/lights.length-phase);
-      const strength=Math.exp(-Math.pow(Math.min(distance,1-distance)*6,2));
-      ctx.globalAlpha=playing ? .39+.61*strength : 1;
-      ctx.drawImage(glow,x-radius,y-radius,radius*2,radius*2);
-    });
-    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-    const marker=cursor||(!playing && tip().at(-1));
-    if(marker){
-      ctx.beginPath();ctx.arc(marker.x,marker.y,spacing*.65,0,2*Math.PI);
-      ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.stroke();
-      ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();
-    }
-  }
-  function animate(time){
-    if(time-last>=32){
-      elapsed+=time-last;last=time;
-      draw();
-    }
-    frame=requestAnimationFrame(animate);
-  }
-  function refresh(){
-    cancelAnimationFrame(frame);
-    if(playing && visible && !document.hidden){
-      last=performance.now();frame=requestAnimationFrame(animate);
-    }
-  }
-  function playback(next){
-    playing=next;
-    button('play').textContent=playing?'Pause chase':'Play chase';
-    refresh();
-    if(!playing)draw();
-  }
-  button('play').onclick=()=>playback(!playing);
-  document.addEventListener('visibilitychange',refresh);
-  if('IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{
-      visible=entries.at(-1).isIntersecting;refresh();
-    });
-    observer.observe(surface);
+function request(){
+  if(visible&&!frame&&render&&!busy)frame=requestAnimationFrame(tick);
+}
+function tick(now){
+  frame=0;
+  if(!visible||busy||!render)return;
+  const playing=!state.original&&!paused&&state.motion!=='still'&&state.strength&&state.zones.some(Boolean);
+  if(playing&&previous&&now-previous<40){request();return}
+  if(playing)state.time+=Math.min(.08,(now-(previous||now))/1000);
+  previous=playing?now:0;
+  render(state);
+  if(playing)request();
+}
+function fit(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const r=Math.min(2.7,Math.max(1.45,window.devicePixelRatio||1),1560/w);
+  if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
+    canvas.width=Math.round(w*r);canvas.height=Math.round(h*r);request();
   }
 }
+function ui(){
+  action('remove').hidden=!user;
+  action('choose').querySelector('span').textContent=user?'Change photo':'Use my photo';
+  $('[data-house]').textContent=user?'Your home':'Sample house';
+  pressed(action('original'),state.original);pressed(action('model'),!state.original);
+  canvas.setAttribute('aria-label',(state.original?'Original photo of ':'3D light preview of ')+(user?'your house':'a sample house'));
+  action('play').setAttribute('aria-label',paused?'Play lights':'Pause lights');
+  action('play').querySelector('path').setAttribute('d',paused?'M7 5v14l11-7z':'M8 5v14M16 5v14');
+  for(const el of buttons('button,input[type=range]'))el.disabled=busy||(!render&&!['choose','remove'].includes(el.dataset.do));
+  action('cancel').disabled=false;
+  action('play').disabled=busy||!render||state.motion==='still';
+  zones[1].hidden=!hasOpenings;$('.hp-zones p').hidden=hasOpenings||!render;
+  palettes.forEach((b,i)=>pressed(b,i===state.palette));
+  $('[data-name]').textContent=palettes[state.palette].getAttribute('aria-label');
+  motions.forEach(b=>pressed(b,b.dataset.fx===state.motion));
+  zones.forEach((b,i)=>pressed(b,state.zones[i]));
+  turn.value=state.yaw;turn.setAttribute('aria-valuetext',state.yaw===0?'Front':Math.abs(state.yaw)+' degrees '+(state.yaw<0?'left':'right'));
+  $('output').textContent=light.value+'%';
+  request();
+}
+function edit(){
+  state.original=false;ui();
+}
+function show(photo,model,isUser){
+  const draw=miniature(canvas,photo,model);
+  render=draw;user=isUser;
+  state.original=false;state.yaw=18;state.time=0;
+  hasOpenings=model.features.length>0;
+  if(isUser){
+    state.zones=[true,hasOpenings,true];
+    if(!state.strength){light.value=82;state.strength=.82}
+  }else state.zones[1]=hasOpenings;
+  fit();ui();
+}
+async function sample(){
+  const ticket=task;
+  try{
+    if(!example){
+      const img=new Image();img.src='/media/house-day.webp';
+      const [,model]=await Promise.all([img.decode(),fetch('/assets/example.json').then(r=>r.json())]);
+      example={img,model};
+    }
+    if(ticket===task&&!busy&&!user)show(example.img,example.model,false);
+  }catch{
+    if(ticket===task&&!user)msg.textContent='The sample couldn’t load. Choose a photo or reload the page.';
+  }
+}
+new IntersectionObserver(entries=>{
+  visible=entries[0].isIntersecting;
+  if(visible&&!seen){seen=true;sample()}
+  if(!visible)previous=0;
+  request();
+},{rootMargin:'100px 0px'}).observe(root);
+new ResizeObserver(fit).observe(canvas);
+function resize(source,limit,raw=false){
+  const c=document.createElement('canvas');
+  const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+  const k=Math.min(1,limit/Math.max(w,h));
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  const g=c.getContext('2d',{willReadFrequently:raw});
+  g.imageSmoothingQuality='high';
+  g.drawImage(source,0,0,c.width,c.height);
+  return raw?g.getImageData(0,0,c.width,c.height):c;
+}
+function finish(reason=''){
+  ++task;clearTimeout(timeout);
+  worker?.terminate();worker=null;
+  busy=false;pending.hidden=true;canvas.setAttribute('aria-busy','false');
+  msg.textContent=reason;
+  ui();
+  if(!render)sample();
+}
+const retry='Couldn’t load the house renderer. Check your connection and try again in a recent browser.';
+async function choose(f){
+  if(!f||busy)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>20*1024*1024){
+    msg.textContent='Choose a JPG, PNG or WebP file up to 20 MB.';return;
+  }
+  const ticket=++task;
+  busy=true;pending.hidden=false;canvas.setAttribute('aria-busy','true');msg.textContent='';
+  const status=$('.hp-busy span');
+  status.textContent='Preparing your photo…';ui();
+  timeout=setTimeout(()=>finish('This took too long. Try a smaller photo or check your connection.'),60000);
+  try{
+    const src=new Image(),url=URL.createObjectURL(f);
+    try{src.src=url;await src.decode()}finally{URL.revokeObjectURL(url)}
+    if(ticket!==task)return;
+    if(Math.max(src.width,src.height)<320||Math.min(src.width,src.height)<180){
+      finish('Try a larger photo with the whole house in focus.');return;
+    }
+    const img=resize(src,640,true),small=resize(src,257,true),photo=resize(src,1600);
+    status.textContent='Finding the house on your device…';
+    try{
+      worker=new Worker(new URL('./house-worker.mjs',import.meta.url),{type:'module'});
+      worker.onerror=()=>{if(task===ticket)finish(retry)};
+      worker.onmessage=({data})=>{
+        if(task!==ticket)return;
+        if(data.step){status.textContent='Fitting the roof and lights…';return}
+        if(data.failed){finish(retry);return}
+        if(!data.model){
+          finish('We couldn’t isolate the house. Try a straight-on daylight photo with the roof, sky and a little lawn visible.');return;
+        }
+        try{
+          show(photo,data.model,true);finish();
+          if(root.getBoundingClientRect().top<0&&root.getBoundingClientRect().bottom>0){
+            $('.hp-scene').scrollIntoView({behavior:reduce.matches?'instant':'smooth',block:'nearest'});
+          }
+        }catch{finish('This photo couldn’t be rendered. Try a smaller image.')}
+      };
+      worker.postMessage({img,small},[img.data.buffer,small.data.buffer]);
+    }catch{finish(retry)}
+  }catch{if(ticket===task)finish('That image couldn’t be opened. Try another JPG, PNG or WebP.')}
+}
+action('cancel').onclick=()=>finish();
+action('choose').onclick=()=>file.click();
+file.onchange=()=>{const f=file.files[0];file.value='';choose(f)};
+action('remove').onclick=()=>{
+  ++task;user=false;msg.textContent='';render=null;
+  canvas.width=canvas.width;
+  ui();sample();
+};
+action('original').onclick=()=>{state.original=true;ui()};
+action('model').onclick=edit;
+action('play').onclick=()=>{paused=!paused;edit()};
+action('center').onclick=()=>{state.yaw=0;edit()};
+palettes.forEach((b,i)=>b.onclick=()=>{state.palette=i;edit()});
+motions.forEach(b=>b.onclick=()=>{state.motion=b.dataset.fx;paused=false;edit()});
+zones.forEach((b,i)=>b.onclick=()=>{state.zones[i]=!state.zones[i];edit()});
+light.oninput=()=>{state.strength=light.valueAsNumber/100;edit()};
+turn.oninput=()=>{state.yaw=turn.valueAsNumber;edit()};
+let drag;
+canvas.onpointerdown=e=>{
+  if(!busy&&render&&e.isPrimary&&e.button===0){
+    canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,yaw:state.yaw};
+  }
+};
+canvas.onpointermove=e=>{
+  if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
+  const dx=e.clientX-drag.x;
+  if(Math.abs(dx)<3)return;
+  const yaw=clamp(Math.round(drag.yaw+dx*104/canvas.clientWidth),-38,38);
+  if(yaw!==state.yaw){state.yaw=yaw;edit()}
+};
+canvas.onlostpointercapture=()=>drag=null;
+action('save').onclick=()=>{
+  if(!render||busy)return;
+  edit();render(state);
+  const id=task;
+  canvas.toBlob(blob=>{
+    if(id!==task||!blob)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='LightShow-Home.png';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+  },'image/png');
+};
+ui();
