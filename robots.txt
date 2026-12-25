@@ -1,3 +1,4 @@
-# Private preview build — do not index
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://lightshow.brimmapp.com/sitemap.xml

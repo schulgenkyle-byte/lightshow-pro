@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sync a Tesla Light Show With House Lights | LightShow Pro</title>
+<meta name="description" content="Export car USB files and a Falcon Player house ZIP from one project. Compare three shared cues to correct a constant delay or diagnose timing drift.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-video-preview:-1">
+<link rel="canonical" href="https://lightshow.brimmapp.com/guides/sync-tesla-and-house-lights/">
+<meta name="theme-color" content="#060608"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article"><meta property="og:site_name" content="LightShow Pro">
+<meta property="og:url" content="https://lightshow.brimmapp.com/guides/sync-tesla-and-house-lights/"><meta property="og:title" content="Sync a Tesla Light Show With House Lights | LightShow Pro"><meta property="og:description" content="Export car USB files and a Falcon Player house ZIP from one project. Compare three shared cues to correct a constant delay or diagnose timing drift.">
+<meta property="og:image" content="https://lightshow.brimmapp.com/media/both-share.jpg"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "name": "Sync a Tesla Light Show With House Lights | LightShow Pro", "description": "Export car USB files and a Falcon Player house ZIP from one project. Compare three shared cues to correct a constant delay or diagnose timing drift.", "url": "https://lightshow.brimmapp.com/guides/sync-tesla-and-house-lights/", "image": "https://lightshow.brimmapp.com/media/both-share.jpg", "isPartOf": {"@type": "WebSite", "name": "LightShow Pro", "url": "https://lightshow.brimmapp.com/"}, "headline": "How to sync a Tesla light show with house lights", "author": {"@type": "Organization", "name": "LightShow Pro", "url": "https://lightshow.brimmapp.com/"}}</script>
+
+<link rel="preload" href="/_astro/dm-sans-latin-700-normal.DvUfVpUG.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/_astro/custom-song-tesla-light-show.BxyWit2_.css">
+
+<link rel="stylesheet" href="/assets/lightshow.css">
+<script type="module" src="/assets/lightshow.js"></script></head>
+<body><a href="#main" class="jump">Skip to content</a>
+<header><a class="brand" href="/" aria-label="LightShow Pro overview">LIGHTSHOW <b>PRO</b></a><nav id="links" aria-label="Main navigation"><a href="/">Overview</a><a href="/tesla/">Tesla</a><a href="/home/">Home lights</a><a href="/guides/" aria-current="page" class="on">Guides</a></nav>
+<div class="navend"><a class="button primary" href="/#live-demo">Try the studio</a><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button></div></header>
+<main class="wrap prose" id="main"><div class="label"><a href="/guides/">Show guides</a> / Combined</div><h1>How to sync a Tesla light show with house lights</h1><p class="lead">Use the same song edit for both shows. The car and the house player start independently, so a short rehearsal will tell you how closely their lights line up.</p><div class="article"><h2>Give both shows three reference points</h2>
+<p>In the LightShow Pro 7.1 Android preview, save a revision with the same recording, trim and timeline for the car and the house. Place one distinctive cue on both the car and the roofline near the beginning, another in the middle and one near the end. Leave a little room before and after the outer cues.</p>
+<p><a href="/#live-demo">Preview the car and house together</a> to plan the handoff. The browser preview cannot measure delays in your own equipment.</p>
+<h2>Export the two parts separately</h2>
+<ol>
+<li><strong>Car show.</strong> Choose <strong>Export → Car show</strong>. Put each vehicle’s <strong>LightShow</strong> folder with its FSEQ and WAV on its own <a href="/guides/tesla-light-show-usb-setup/">prepared USB drive</a>.</li>
+<li><strong>House show.</strong> From the same revision, choose <strong>Export → House show</strong>. Extract the ZIP for <a href="https://github.com/FalconChristmas/fpp">Falcon Player</a>. Follow <strong>setup.txt</strong>, load <strong>house.fseq</strong> as an uncompressed FSEQ v1 sequence and <a href="/guides/synced-home-light-show/">match your RGB outputs to channels.csv</a>. Keep the house files off the car drives.</li>
+<li><strong>Audio.</strong> Use one audible source to avoid an echo. With <strong>FSEQ + WAV</strong>, pair the trimmed <strong>house.wav</strong> with the house sequence. With <strong>FSEQ only</strong>, play the house lights without media or supply the same trimmed recording.</li>
+</ol>
+<h2>Schedule each player and film a test</h2>
+<p>Set a future start on the car in <strong>Toybox → Light Show → Schedule Show</strong> and independently schedule the house playlist in FPP. The Android preview cannot start either player or synchronize their clocks. Follow <a href="https://www.tesla.com/ownersmanual/model3/en_us/GUID-79A49D40-A028-435B-A7F6-8E48846AB9E9.html">Tesla’s location guidance</a> and keep the vehicle away from public roads.</p>
+<p>Frame the car and roofline in the same video. At each shared cue, count how many frames separate the two lights. At 50 frames per second, one frame represents 20 milliseconds.</p>
+<h2>Correct a steady delay</h2>
+<p><strong>Example.</strong> The roofline appears three frames after the car at all three checks in a 50 fps recording. The house is consistently 60 ms late. Reduce <strong>House timing</strong> by 60 ms, in three 20 ms steps. If it was at zero, set it to <strong>−60 ms</strong>. If the house is early, increase the value instead.</p>
+<p>Export the house ZIP again, reload the sequence and repeat the test. The offset moves the light cues while the audio keeps its original start. A cue shifted outside the trim gets cut off, so check both ends.</p>
+<h2>When the gap keeps growing</h2>
+<p>If the house is aligned at the beginning but late by the finale, a fixed offset will only move the problem. Check the source recording, trim boundaries, 20 ms sequence frame interval and player clocks. If the gap changes each time you start, repeat the scheduling test before editing the cues.</p><h2>Related guides</h2><div class="reading"><a href="/guides/synced-home-light-show/"><span>House lights</span><strong>How to sync outdoor house lights to music</strong><i aria-hidden="true">→</i></a><a href="/guides/multi-car-tesla-light-show/"><span>Multi-car</span><strong>How to sync 2 to 15 Teslas for a light show</strong><i aria-hidden="true">→</i></a></div></div></main><footer><div class="wrap"><div class="end"><a class="brand" href="/" aria-label="LightShow Pro overview">LIGHTSHOW <b>PRO</b></a><div><a href="/guides/">Guides</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a></div></div>
+    <p class="fine">LightShow Pro is independent and is not affiliated with, endorsed by, or sponsored by Tesla, Inc.</p></div></footer></body></html>
